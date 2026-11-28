@@ -394,6 +394,21 @@ body.client #profbtn{display:flex}body.client .htop>div{padding-right:38px}
 button.rf{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--ac);border:1px solid var(--ln);box-shadow:none;display:flex;align-items:center;justify-content:center}
 button.rf svg{width:20px;height:20px}
 button.rf:active{transform:rotate(180deg)}
+
+/* ---- Photo cropper ---- */
+#cropmodal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px}#cropmodal[hidden]{display:none}
+.cropcard{width:100%;max-width:380px;background:var(--bg);border:1px solid var(--ln);border-radius:22px;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.cropcard h3{margin:0;font-size:16px;text-align:center;color:var(--tx)}
+.cropstage{position:relative;width:min(100%,320px);aspect-ratio:1/1;margin:0 auto;overflow:hidden;border-radius:14px;background:#000;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.cropstage.drag{cursor:grabbing}
+.cropstage img{position:absolute;left:50%;top:50%;max-width:none;max-height:none;transform-origin:center;pointer-events:none;-webkit-user-drag:none;will-change:transform}
+.cropmask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 69.5%,rgba(0,0,0,.62) 70.5%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.cropgrid{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .15s;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 33.33%/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 66.66%/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 0 66.66%/100% 1px no-repeat}
+.cropstage.drag .cropgrid{opacity:1}
+.cropzoom{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:18px;font-weight:700}
+.cropzoom input[type=range]{flex:1;width:100%;accent-color:var(--ac);height:28px}
+.cropacts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cropacts button{width:100%}
+.crophint{margin:0;text-align:center;font-size:12px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -481,6 +496,11 @@ button.rf:active{transform:rotate(180deg)}
 <div class="pfd"><div class="dfield"><label for="pfgoal">Main goal</label><select id="pfgoal"><option value="">Select</option><option>Lose fat</option><option>Build muscle</option><option>Get stronger</option><option>Improve fitness</option><option>Gain weight</option><option>Other</option></select></div></div>
 <div class="pfd"><div class="dfield"><label for="pfnotes">Notes for your coach</label><textarea id="pfnotes" maxlength="300" placeholder="Injuries, food allergies, anything your coach should know"></textarea></div></div>
 <button id="pfsave" style="width:100%;margin-top:14px">Save profile</button></div></div>
+<div id="cropmodal" hidden role="dialog" aria-modal="true" aria-labelledby="croph"><div class="cropcard"><h3 id="croph">Adjust photo</h3>
+<div class="cropstage" id="cropstage"><img id="cropimg" alt="" draggable="false"><div class="cropgrid"></div><div class="cropmask"></div></div>
+<div class="cropzoom"><span aria-hidden="true">−</span><input type="range" id="cropzoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span aria-hidden="true">+</span></div>
+<p class="crophint">Drag to move · pinch or use the slider to zoom</p>
+<div class="cropacts"><button class="sec" id="cropcancel" type="button">Cancel</button><button id="cropok" type="button">Use photo</button></div></div></div>
 <div id="subsheet" hidden><div class="sheetcard"><div class="shead"><b>Memberships</b><button class="x" id="subx" aria-label="Close">✕</button></div><div id="submsg" class="sync" style="text-align:left;margin:0 0 8px"></div><div id="subbody"></div></div></div>
 <div id="sheet" hidden><div class="sheetcard">
   <div id="pick">
@@ -616,6 +636,42 @@ button.rf:active{transform:rotate(180deg)}
       c.getContext("2d").drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,240,240);
       var q=.78,u=c.toDataURL("image/jpeg",q);while(u.length>45000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}cb(u)};im.onerror=function(){cb("")};im.src=fr.result};
     fr.onerror=function(){cb("")};fr.readAsDataURL(file)}
+
+  /* ---- Photo cropper (drag + zoom) ---- */
+  var CROP={img:null,url:"",w:0,h:0,V:0,zoom:1,ox:0,oy:0,cb:null,ptrs:{},pd:0,pz:1};
+  function cropScale(){return (CROP.V/Math.min(CROP.w,CROP.h))*CROP.zoom}
+  function cropClamp(){var sc=cropScale(),mx=Math.max(0,(CROP.w*sc-CROP.V)/2),my=Math.max(0,(CROP.h*sc-CROP.V)/2);CROP.ox=Math.min(mx,Math.max(-mx,CROP.ox));CROP.oy=Math.min(my,Math.max(-my,CROP.oy))}
+  function cropDraw(){cropClamp();var im=$("cropimg"),sc=cropScale();im.style.width=CROP.w+"px";im.style.height=CROP.h+"px";im.style.transform="translate(-50%,-50%) translate("+CROP.ox+"px,"+CROP.oy+"px) scale("+sc+")"}
+  function cropSetZoom(z){CROP.zoom=Math.min(4,Math.max(1,z));$("cropzoom").value=CROP.zoom;cropDraw()}
+  function cropClose(){$("cropmodal").hidden=true;CROP.ptrs={};if(CROP.url){try{URL.revokeObjectURL(CROP.url)}catch(e){}CROP.url=""}$("cropimg").removeAttribute("src");CROP.cb=null}
+  function cropOpen(file,cb){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){
+      CROP.img=im;CROP.url=url;CROP.w=im.naturalWidth;CROP.h=im.naturalHeight;CROP.cb=cb;CROP.zoom=1;CROP.ox=0;CROP.oy=0;CROP.ptrs={};
+      $("cropimg").src=url;$("cropmodal").hidden=false;
+      CROP.V=$("cropstage").clientWidth||280;$("cropzoom").value=1;cropDraw()};
+    im.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){}cb("")};
+    im.src=url}
+  function cropExport(){
+    var sc=cropScale(),V=CROP.V,sx=CROP.w/2+(-V/2-CROP.ox)/sc,sy=CROP.h/2+(-V/2-CROP.oy)/sc,sw=V/sc;
+    var c=document.createElement("canvas");c.width=c.height=240;var x=c.getContext("2d");x.fillStyle="#000";x.fillRect(0,0,240,240);
+    x.imageSmoothingQuality="high";x.drawImage(CROP.img,sx,sy,sw,sw,0,0,240,240);
+    var q=.78,u=c.toDataURL("image/jpeg",q);while(u.length>45000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}return u}
+  (function(){
+    var st=$("cropstage");
+    function pdist(){var k=Object.keys(CROP.ptrs);if(k.length<2)return 0;var a=CROP.ptrs[k[0]],b=CROP.ptrs[k[1]];return Math.hypot(a.x-b.x,a.y-b.y)}
+    st.addEventListener("pointerdown",function(e){try{st.setPointerCapture(e.pointerId)}catch(x){}CROP.ptrs[e.pointerId]={x:e.clientX,y:e.clientY};st.classList.add("drag");if(Object.keys(CROP.ptrs).length===2){CROP.pd=pdist();CROP.pz=CROP.zoom}e.preventDefault()});
+    st.addEventListener("pointermove",function(e){var p=CROP.ptrs[e.pointerId];if(!p)return;var n=Object.keys(CROP.ptrs).length;
+      if(n===1){CROP.ox+=e.clientX-p.x;CROP.oy+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;cropDraw()}
+      else{p.x=e.clientX;p.y=e.clientY;var d=pdist();if(CROP.pd>0&&d>0)cropSetZoom(CROP.pz*d/CROP.pd)}});
+    function up(e){delete CROP.ptrs[e.pointerId];if(!Object.keys(CROP.ptrs).length)st.classList.remove("drag");else CROP.pd=0}
+    st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+    st.addEventListener("wheel",function(e){e.preventDefault();cropSetZoom(CROP.zoom*(e.deltaY<0?1.08:1/1.08))},{passive:false});
+    $("cropzoom").addEventListener("input",function(){cropSetZoom(parseFloat(this.value)||1)});
+    $("cropcancel").addEventListener("click",cropClose);
+    $("cropok").addEventListener("click",function(){var cb=CROP.cb,u=cropExport();cropClose();if(cb)cb(u)});
+    window.addEventListener("resize",function(){if(!$("cropmodal").hidden){var o=CROP.V;CROP.V=st.clientWidth||o;if(o)CROP.ox*=CROP.V/o,CROP.oy*=CROP.V/o;cropDraw()}});
+  })();
   function profSave(){
     var c=cur(),nm=$("pfn").value.trim();if(!nm){toast("Name needed","Please enter your name.",true);return}
     var age=parseInt($("pfa").value,10),ht=parseFloat($("pfh").value),tg=parseFloat($("pft").value);
@@ -2284,7 +2340,7 @@ button.rf:active{transform:rotate(180deg)}
   $("profsheet").addEventListener("click",function(e){if(e.target.id==="profsheet")profClose()});
   $("pfup").addEventListener("click",function(){$("pffile").click()});
   $("pffile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Pick an image","Choose a photo from your gallery.",true);return}
-    profPhoto(f,function(u){if(!u){toast("Could not read that photo","Try a different one.",true);return}PROFPHOTO=u;setAv($("pfpic"),$("pfn").value,u)});this.value=""});
+    cropOpen(f,function(u){if(!u){toast("Could not read that photo","Try a different one.",true);return}PROFPHOTO=u;setAv($("pfpic"),$("pfn").value,u)});this.value=""});
   $("pfsave").addEventListener("click",profSave);
   $("subbtn").addEventListener("click",subOpen);$("subx").addEventListener("click",subClose);
   $("subsheet").addEventListener("click",function(e){if(e.target.id==="subsheet"){subClose();return}if(e.target.id==="sgtog"){sgSet({enabled:!(CLOUD.cfg&&CLOUD.cfg.enabled)});return}
