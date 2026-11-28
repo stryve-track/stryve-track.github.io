@@ -351,6 +351,15 @@ body.client #profbtn{display:flex}body.client .htop>div{padding-right:38px}
 #profsheet input,#profsheet select,#profsheet textarea{width:100%}#profsheet textarea{min-height:76px;resize:vertical;font-family:inherit}
 .cprof{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px;border-radius:14px;background:var(--bg);border:1px solid var(--ln)}.cprof[hidden]{display:none}
 .cprof .av{width:46px;height:46px;font-size:16px}.cprof b{display:block;font-size:14px}.cprof .cpl{font-size:12.5px;color:var(--mu);line-height:1.4}
+.gul{list-style:none;margin:6px 0 14px;padding:0;text-align:left;font-size:14px;color:#c9ccd3}.gul li{padding:6px 0 6px 22px;position:relative}.gul li::before{content:"";position:absolute;left:2px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--ac)}
+#profsheet.onb{z-index:110}#profsheet.onb #pfx{display:none}#pfout{display:none;margin:12px auto 0;background:none;border:0;box-shadow:none;color:var(--mu);width:auto;min-height:34px;font-size:13px;text-decoration:underline}#profsheet.onb #pfout{display:block}
+#cropm{position:fixed;inset:0;z-index:115;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:18px}#cropm[hidden]{display:none}
+.crcard{width:100%;max-width:340px;background:var(--card);border:1px solid var(--ln);border-radius:24px;padding:18px 16px 16px;text-align:center;color:var(--tx)}
+.crcard h3{margin:0 0 4px;font-size:18px}.crcard p{margin:0 0 12px;font-size:12.5px;color:var(--mu)}
+#crv{width:280px;height:280px;max-width:100%;margin:0 auto;border-radius:50%;overflow:hidden;touch-action:none;cursor:grab;background:#000;border:3px solid var(--ac);position:relative}
+#crv canvas{display:block;width:100%;height:100%;pointer-events:none}
+.crz{display:flex;align-items:center;gap:10px;margin:14px 4px 4px;color:var(--mu);font-size:12px}.crz input{flex:1;width:auto;accent-color:var(--ac)}
+.crb{display:flex;gap:10px;margin-top:14px}.crb button{flex:1}
 .bmh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mu);padding:7px 0;border-bottom:1px solid var(--ln)}.bmh b{color:var(--tx)}
 .bmg{margin:6px auto 4px;max-width:340px}.bmg svg{display:block;width:100%;height:auto;overflow:visible}
 .bmg .gs{transition:opacity .6s,filter .6s}
@@ -464,7 +473,7 @@ button.rf:active{transform:rotate(180deg)}
   </section>
   <div class="sync" id="sync"></div>
   <div class="sync" id="acct"></div>
-  <div class="sync" id="ver">Stryve Track v1.68</div>
+  <div class="sync" id="ver">Stryve Track v1.69</div>
   <div class="foot"><a href="https://instagram.com/nihal.stryve" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@nihal.stryve</a></div>
 </main>
 
@@ -473,14 +482,16 @@ button.rf:active{transform:rotate(180deg)}
 <div id="toast" role="status" aria-live="polite"><span class="ti" id="toasti">✓</span><div id="toastt"></div></div>
 <div id="prpop" hidden role="dialog" aria-modal="true" aria-labelledby="prh"><div class="cfw" id="prcf"></div><div class="prcard"><div class="prtw"><div class="prrays"></div><div class="prtro"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><defs><linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE27A"/><stop offset=".5" stop-color="#FFB81C"/><stop offset="1" stop-color="#E88A00"/></linearGradient><clipPath id="trc"><path d="M34 14h52v30c0 18-12 31-26 31S34 62 34 44z"/></clipPath></defs><path d="M34 24H20c0 18 7 29 20 32M86 24h14c0 18-7 29-20 32" fill="none" stroke="url(#trg)" stroke-width="7" stroke-linecap="round"/><path d="M34 14h52v30c0 18-12 31-26 31S34 62 34 44z" fill="url(#trg)"/><g clip-path="url(#trc)"><rect class="shine" x="30" y="6" width="22" height="80" fill="#fff" opacity=".55"/></g><path d="M60 26l4.4 9 9.9 1.4-7.2 7 1.7 9.8L60 48.6 51.2 53.2l1.7-9.8-7.2-7 9.9-1.4z" fill="#FFF7D6"/><rect x="54" y="74" width="12" height="14" fill="url(#trg)"/><path d="M44 88h32l3 8H41z" fill="url(#trg)"/><rect x="36" y="96" width="48" height="9" rx="3" fill="#B86E00"/><rect x="40" y="98" width="40" height="2" rx="1" fill="#FFE27A" opacity=".6"/></svg></div></div><div class="prh" id="prh">NEW PR!</div><div class="prsub">Personal record</div><div class="prex" id="prex"></div><div class="prbig" id="prbig"></div><div class="prdet" id="prdet"></div><button id="prok">Let’s go!</button></div></div>
 <div id="expwarn" hidden><div class="ewcard"><div class="ewi">!</div><h3 id="ewt"></h3><p id="ewp"></p><button id="ewok">OK</button></div></div>
-<div id="profsheet" hidden><div class="sheetcard"><div class="shead"><b>My profile</b><button class="x" id="pfx" aria-label="Close">✕</button></div>
+<div id="profsheet" hidden><div class="sheetcard"><div class="shead"><b id="pftitle">My profile</b><button class="x" id="pfx" aria-label="Close">✕</button></div>
 <div class="pfhead"><div class="av" id="pfpic"></div><button class="sec" id="pfup">Change photo</button><input type="file" id="pffile" accept="image/*" hidden></div>
 <div class="pfd"><div class="dfield"><label for="pfn">Name</label><input id="pfn" type="text" maxlength="60" autocomplete="name" placeholder="Your name"></div></div>
+<div class="pfd"><div class="dfield"><label for="pfw">WhatsApp number</label><input id="pfw" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="+91 98765 43210"></div></div>
 <div class="pfd pfg"><div class="dfield"><label for="pfa">Age</label><input id="pfa" type="number" inputmode="numeric" min="10" max="100" placeholder="e.g. 27"></div><div class="dfield"><label for="pfg">Gender</label><select id="pfg"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div></div>
 <div class="pfd pfg"><div class="dfield"><label for="pfh">Height (cm)</label><input id="pfh" type="number" inputmode="decimal" min="100" max="250" placeholder="e.g. 172"></div><div class="dfield"><label for="pft">Target weight (kg)</label><input id="pft" type="number" inputmode="decimal" min="30" max="300" placeholder="e.g. 70"></div></div>
 <div class="pfd"><div class="dfield"><label for="pfgoal">Main goal</label><select id="pfgoal"><option value="">Select</option><option>Lose fat</option><option>Build muscle</option><option>Get stronger</option><option>Improve fitness</option><option>Gain weight</option><option>Other</option></select></div></div>
 <div class="pfd"><div class="dfield"><label for="pfnotes">Notes for your coach</label><textarea id="pfnotes" maxlength="300" placeholder="Injuries, food allergies, anything your coach should know"></textarea></div></div>
-<button id="pfsave" style="width:100%;margin-top:14px">Save profile</button></div></div>
+<button id="pfsave" style="width:100%;margin-top:14px">Save profile</button><button id="pfout">Sign out</button></div></div>
+<div id="cropm" hidden role="dialog" aria-modal="true" aria-labelledby="crt"><div class="crcard"><h3 id="crt">Move and zoom</h3><p>Drag to move. Pinch or use the slider to zoom.</p><div id="crv"><canvas id="crc" width="280" height="280"></canvas></div><div class="crz"><span>−</span><input id="crzoom" type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>+</span></div><div class="crb"><button class="sec" id="crcancel">Cancel</button><button id="crok">Use photo</button></div></div></div>
 <div id="subsheet" hidden><div class="sheetcard"><div class="shead"><b>Memberships</b><button class="x" id="subx" aria-label="Close">✕</button></div><div id="submsg" class="sync" style="text-align:left;margin:0 0 8px"></div><div id="subbody"></div></div></div>
 <div id="sheet" hidden><div class="sheetcard">
   <div id="pick">
@@ -599,33 +610,64 @@ button.rf:active{transform:rotate(180deg)}
         if((d.lastLogin||"")!==(c.lastLogin||"")){c.lastLogin=d.lastLogin||"";ch=true}});
       if(fresh&&!CLOUD.reloading){CLOUD.reloading=1;loadCloud().then(function(){CLOUD.reloading=0}).catch(function(){CLOUD.reloading=0});return}
       if(ch){renderClients();renderPlan()}}).catch(function(){})}
-  /* ---- Client profile: name, photo, age, goal ---- */
+  /* ---- Client profile: name, photo, age, goal (also used as the sign-up setup step) ---- */
   function profOf(c){try{var o=JSON.parse((c&&c.profile)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
   function initials(n){var w=String(n||"?").trim().split(/\s+/);return((w[0]||"?")[0]+(w.length>1?w[w.length-1][0]:"")).toUpperCase()}
   function setAv(el,name,photo){if(!el)return;if(photo){el.style.backgroundImage='url("'+photo+'")';el.textContent=""}else{el.style.backgroundImage="";el.textContent=initials(name)}}
   function profBtnRender(){var c=cur();setAv($("profbtn"),c&&c.name,c&&c.photo)}
+  var PROFPHOTO="",PCTX=null;
+  function profFill(c,wa){
+    var p=profOf(c);setAv($("pfpic"),c.name,c.photo);PROFPHOTO=c.photo||"";
+    $("pfn").value=c.name||"";$("pfw").value=wa?"+"+wa:"+91 ";$("pfa").value=p.age||"";$("pfg").value=p.gender||"";$("pfh").value=p.height||"";$("pft").value=p.target||"";$("pfgoal").value=p.goal||"";$("pfnotes").value=p.notes||""}
   function profOpen(){
-    var c=cur(),p=profOf(c);setAv($("pfpic"),c.name,c.photo);PROFPHOTO=c.photo||"";
-    $("pfn").value=c.name||"";$("pfa").value=p.age||"";$("pfg").value=p.gender||"";$("pfh").value=p.height||"";$("pft").value=p.target||"";$("pfgoal").value=p.goal||"";$("pfnotes").value=p.notes||"";
+    var c=cur();PCTX={onboard:false};profFill(c,c.whatsapp);
+    $("pftitle").textContent="My profile";$("pfsave").textContent="Save profile";$("profsheet").classList.remove("onb");
     $("profsheet").hidden=false;document.body.classList.add("noscroll")}
-  function profClose(){$("profsheet").hidden=true;document.body.classList.remove("noscroll")}
-  var PROFPHOTO="";
-  function profPhoto(file,cb){
-    var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){
-      var sz=Math.min(im.width,im.height),c=document.createElement("canvas");c.width=c.height=240;
-      c.getContext("2d").drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,240,240);
-      var q=.78,u=c.toDataURL("image/jpeg",q);while(u.length>45000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}cb(u)};im.onerror=function(){cb("")};im.src=fr.result};
-    fr.onerror=function(){cb("")};fr.readAsDataURL(file)}
+  function profOnboard(c,ac){
+    PCTX={onboard:true,trainer:ac.trainer,cid:ac.cid};profFill(c,"");
+    $("pftitle").textContent="Set up your profile";$("pfsave").textContent="Continue";$("profsheet").classList.add("onb");
+    $("profsheet").hidden=false;document.body.classList.add("noscroll")}
+  function profClose(){if(PCTX&&PCTX.onboard)return;$("profsheet").hidden=true;document.body.classList.remove("noscroll")}
   function profSave(){
-    var c=cur(),nm=$("pfn").value.trim();if(!nm){toast("Name needed","Please enter your name.",true);return}
+    var nm=$("pfn").value.trim();if(!nm){toast("Name needed","Please enter your name.",true);return}
+    var wa=waNorm($("pfw").value);if(!wa){toast("WhatsApp number needed","Enter it with the country code, e.g. +91 98765 43210.",true);return}
     var age=parseInt($("pfa").value,10),ht=parseFloat($("pfh").value),tg=parseFloat($("pft").value);
     if($("pfa").value&&!(age>=10&&age<=100)){toast("Check your age","Enter an age between 10 and 100.",true);return}
     var obj={age:age>0?String(age):"",gender:$("pfg").value,height:ht>0?String(ht):"",target:tg>0?String(tg):"",goal:$("pfgoal").value,notes:$("pfnotes").value.trim().slice(0,300)},pj=JSON.stringify(obj);
-    var b=$("pfsave");b.disabled=true;
-    FB.updateClientData(CLOUD.client.trainer,CLOUD.client.cid,{name:nm,photo:PROFPHOTO,profile:pj}).then(function(){
-      c.name=nm;c.photo=PROFPHOTO;c.profile=pj;b.disabled=false;profBtnRender();renderHero();profClose();toast("Profile saved","Your coach can see your updated details.")
+    var tr=PCTX&&PCTX.onboard?PCTX.trainer:CLOUD.client.trainer,cid=PCTX&&PCTX.onboard?PCTX.cid:CLOUD.client.cid,b=$("pfsave");b.disabled=true;
+    FB.updateClientData(tr,cid,{name:nm,photo:PROFPHOTO,profile:pj,whatsapp:wa}).then(function(){
+      if(PCTX&&PCTX.onboard){location.reload();return}
+      var c=cur();c.name=nm;c.photo=PROFPHOTO;c.profile=pj;c.whatsapp=wa;b.disabled=false;profBtnRender();renderHero();profClose();toast("Profile saved","Your coach can see your updated details.")
     }).catch(function(e){b.disabled=false;toast("Could not save",(e&&e.code==="permission-denied")?"Firebase blocked it. Ask your coach to update the rules.":"Check your connection and try again.",true)})}
   function profLine(c){var p=profOf(c),a=[];if(p.goal)a.push("Goal: "+p.goal);if(p.age)a.push("Age "+p.age);if(p.height)a.push(p.height+" cm");if(p.target)a.push("Target "+p.target+" kg");return a.join(" · ")}
+  /* ---- Photo cropper: drag to move, pinch / slider / wheel to zoom ---- */
+  var CR={img:null,V:280,z:1,x:0,y:0,base:1,pt:{},d0:0,cb:null};
+  function crClamp(){var sc=CR.base*CR.z,mx=Math.max(0,(CR.img.width*sc-CR.V)/2),my=Math.max(0,(CR.img.height*sc-CR.V)/2);CR.x=Math.max(-mx,Math.min(mx,CR.x));CR.y=Math.max(-my,Math.min(my,CR.y))}
+  function crDraw(ctx,V,k){var sc=CR.base*CR.z*k,w=CR.img.width*sc,h=CR.img.height*sc;ctx.fillStyle="#000";ctx.fillRect(0,0,V,V);ctx.drawImage(CR.img,V/2+CR.x*k-w/2,V/2+CR.y*k-h/2,w,h)}
+  function crPaint(){crClamp();crDraw($("crc").getContext("2d"),CR.V,1);$("crzoom").value=CR.z}
+  function cropOpen(file,cb){
+    var fr=new FileReader();fr.onerror=function(){cb("")};
+    fr.onload=function(){var im=new Image();im.onerror=function(){cb("")};im.onload=function(){
+      CR.img=im;CR.base=Math.max(CR.V/im.width,CR.V/im.height);CR.z=1;CR.x=0;CR.y=0;CR.cb=cb;CR.pt={};
+      $("cropm").hidden=false;crPaint()};im.src=fr.result};
+    fr.readAsDataURL(file)}
+  function cropDone(ok){
+    $("cropm").hidden=true;var cb=CR.cb;CR.cb=null;if(!cb)return;if(!ok){cb(null);return}
+    var c=document.createElement("canvas");c.width=c.height=240;crDraw(c.getContext("2d"),240,240/CR.V);
+    var q=.8,u=c.toDataURL("image/jpeg",q);while(u.length>45000&&q>.35){q-=.1;u=c.toDataURL("image/jpeg",q)}cb(u)}
+  function crInit(){
+    var v=$("crv");
+    v.addEventListener("pointerdown",function(e){try{v.setPointerCapture(e.pointerId)}catch(x){}CR.pt[e.pointerId]={x:e.clientX,y:e.clientY};CR.d0=0;v.style.cursor="grabbing"});
+    v.addEventListener("pointermove",function(e){
+      var pr=CR.pt[e.pointerId];if(!pr)return;var ids=Object.keys(CR.pt);
+      if(ids.length>=2){CR.pt[e.pointerId]={x:e.clientX,y:e.clientY};var a=CR.pt[ids[0]],b=CR.pt[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(CR.d0>0)CR.z=Math.max(1,Math.min(5,CR.z*d/CR.d0));CR.d0=d}
+      else{var k=CR.V/v.getBoundingClientRect().width;CR.x+=(e.clientX-pr.x)*k;CR.y+=(e.clientY-pr.y)*k;CR.pt[e.pointerId]={x:e.clientX,y:e.clientY}}
+      crPaint()});
+    function up(e){delete CR.pt[e.pointerId];CR.d0=0;v.style.cursor="grab"}
+    v.addEventListener("pointerup",up);v.addEventListener("pointercancel",up);
+    v.addEventListener("wheel",function(e){e.preventDefault();CR.z=Math.max(1,Math.min(5,CR.z*Math.exp(-e.deltaY*.0015)));crPaint()},{passive:false});
+    $("crzoom").addEventListener("input",function(){CR.z=parseFloat(this.value);crPaint()});
+    $("crok").addEventListener("click",function(){cropDone(true)});$("crcancel").addEventListener("click",function(){cropDone(false)})}
   /* ---- WhatsApp ---- */
   function waNorm(v){var d=String(v||"").replace(/\D/g,"");if(d.indexOf("00")===0)d=d.slice(2);return d.length>=8&&d.length<=15?d:""}
   function waShow(n){return n?"+"+n:""}
@@ -835,7 +877,7 @@ button.rf:active{transform:rotate(180deg)}
 
   var CLOUD={me:"",email:"",admin:false,cache:{},mail:{},cm:{},cd:{},cc:"",client:null,t:0};
   var LOGOSRC=(document.querySelector("img.logo")||{}).src||"";
-  var GL=(LOGOSRC?'<img class="glogo" alt="Stryve Fitness" src="'+LOGOSRC+'">':'')+'<div class="gname">STRYVE TRACK</div>',SIGNBTN='<button id="gsign"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button><p class="gnote">New here? Sign in with Google to start your free 3-day trial.</p>';
+  var GL=(LOGOSRC?'<img class="glogo" alt="Stryve Fitness" src="'+LOGOSRC+'">':'')+'<div class="gname">STRYVE TRACK</div>',SIGNG='<button id="gsign"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>',SIGNBTN=SIGNG+'<div class="gor"><span>or</span></div><button class="sec" id="gsignup">Create a free account</button><p class="gnote">3-day free trial \u00b7 no card needed</p>';
   function gate(h){var g=$("gate");g.hidden=!h;g.querySelector(".gbody").innerHTML=h||""}
   function cloudSave(){
     if(!CLOUD.email)return;
@@ -914,6 +956,8 @@ button.rf:active{transform:rotate(180deg)}
     document.body.classList.add("cm");
     $("gate").addEventListener("click",function(e){
       var b=e.target.closest("button");if(!b)return;
+      if(b.id==="gsignup"){gate(GL+'<div class="gt">SIGN UP</div><p class="gtag">Free for 3 days. No card needed.</p><ul class="gul"><li>Beginner workout plans and a workout timer</li><li>Track workouts, weight and PRs</li><li>Chat with your coach</li><li>Diet and all plans unlock with a subscription</li></ul>'+SIGNG.replace('Sign in with Google','Sign up with Google')+'<p class="gnote">You will add your name, photo and goals next.</p><button class="sec" id="gback" style="margin-top:10px">Back</button>');return}
+      if(b.id==="gback"){gate(GL+'<div class="gt">LOGIN</div><p class="gtag">Train smart. Track everything.</p>'+SIGNBTN);return}
       if(b.id==="gsign")FB.signIn().catch(function(x){gate(GL+'<p>Sign-in failed: '+esc(x.code||x.message)+'</p>'+SIGNBTN)});
       if(b.id==="wasave"){
         var n=waNorm(($("gwa")||{}).value);if(!n){$("gwerr").textContent="Enter your number with country code, e.g. +91 98765 43210.";return}
@@ -950,11 +994,11 @@ button.rf:active{transform:rotate(180deg)}
             var cd=null;try{cd=await FB.getClient(ac.trainer,ac.cid)}catch(x){}
             if(!cd){gate(GL+'<p>Could not load your workouts. Ask your trainer to check your access.</p><button class="sec" id="gout">Sign out</button>');return}
             var cs0={sub:cd.sub||null,trialAt:tsMs(cd.trialAt)};CLOUD.cs=cs0;var sx=subState(cs0);if(sx.k==="exp"){gate(GL+'<div class="gt">Membership expired</div><p>Your membership ended on '+esc(fmtD(cd.sub.end))+'. Please contact your trainer to renew.</p><button class="sec" id="gout">Sign out</button>');return}
-            if(!cd.whatsapp){gate(GL+'<div class="gt">Welcome</div><div class="gname2">'+esc(cd.name||ac.name||"")+'</div><p>One quick step. Enter your WhatsApp number so your coach can reach you.</p><input id="gwa" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="22" value="+91 "><div class="gerr" id="gwerr"></div><button id="wasave">Continue</button><button class="sec" id="gout" style="margin-top:10px">Sign out</button>');return}
+            if(!cd.whatsapp){gate(GL+'<div class="gt">Welcome</div><p class="gtag">Let\u2019s set up your profile</p>');profOnboard({name:cd.name||ac.name||(u.displayName||""),photo:cd.photo||"",profile:cd.profile||""},ac);return}
             try{FB.updateClientData(ac.trainer,ac.cid,{lastLogin:new Date().toISOString()}).catch(function(){})}catch(e){}
             PLAN.days=(cd.days!=null?cd.days:ac.days)||"";PLAN.custom=cd.custom||"";PLAN.sessions=cd.sessions||[];
             var dd={entries:cd.entries||[],body:cd.body||[]};CLOUD.cc=JSON.stringify([dd.entries,dd.body]);
-            root={clients:[{id:ac.cid,name:cd.name||ac.name||"Me"}],active:ac.cid,store:{}};root.store[ac.cid]=dd;root.clients[0].photo=cd.photo||"";root.clients[0].profile=cd.profile||"";root.clients[0].diet=cd.diet||null;root.clients[0].diets=cd.diets||[];
+            root={clients:[{id:ac.cid,name:cd.name||ac.name||"Me"}],active:ac.cid,store:{}};root.store[ac.cid]=dd;root.clients[0].photo=cd.photo||"";root.clients[0].whatsapp=cd.whatsapp||"";root.clients[0].profile=cd.profile||"";root.clients[0].diet=cd.diet||null;root.clients[0].diets=cd.diets||[];
             pick(ac.cid);renderClients();renderAll();chatStartClient(ac);
             gate("");renderAcct();applyGates();profBtnRender();memLine(cs0);expWarn(cs0);tab("plan");document.querySelector(".hs").textContent="Stryve Track \u00b7 "+(root.clients[0].name||"");return;
           }
@@ -2284,7 +2328,8 @@ button.rf:active{transform:rotate(180deg)}
   $("profsheet").addEventListener("click",function(e){if(e.target.id==="profsheet")profClose()});
   $("pfup").addEventListener("click",function(){$("pffile").click()});
   $("pffile").addEventListener("change",function(){var f=this.files&&this.files[0];if(!f)return;if(!/^image\//.test(f.type)){toast("Pick an image","Choose a photo from your gallery.",true);return}
-    profPhoto(f,function(u){if(!u){toast("Could not read that photo","Try a different one.",true);return}PROFPHOTO=u;setAv($("pfpic"),$("pfn").value,u)});this.value=""});
+    cropOpen(f,function(u){if(u===null)return;if(!u){toast("Could not read that photo","Try a different one.",true);return}PROFPHOTO=u;setAv($("pfpic"),$("pfn").value,u)});this.value=""});
+  crInit();$("pfout").addEventListener("click",function(){FB.signOut().then(function(){location.reload()})});
   $("pfsave").addEventListener("click",profSave);
   $("subbtn").addEventListener("click",subOpen);$("subx").addEventListener("click",subClose);
   $("subsheet").addEventListener("click",function(e){if(e.target.id==="subsheet"){subClose();return}if(e.target.id==="sgtog"){sgSet({enabled:!(CLOUD.cfg&&CLOUD.cfg.enabled)});return}
