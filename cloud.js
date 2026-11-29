@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,collection,getDocs,getCountFromServer,writeBatch,onSnapshot,query,orderBy,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,deleteDoc,updateDoc,collection,getDocs,getCountFromServer,writeBatch,onSnapshot,query,orderBy,addDoc,serverTimestamp,deleteField} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg=window.FIREBASE_CONFIG;
 const ok=!!(cfg&&cfg.apiKey&&cfg.projectId);
 let auth,db;
@@ -49,9 +49,18 @@ window.FB={
   async signupConfig(){const s=await getDoc(doc(db,"signup","config"));return s.exists()?s.data():null},
   setSignupConfig(data){return setDoc(doc(db,"signup","config"),data,{merge:true})},
   async selfRegister(trainer,email,name){
-    await setDoc(doc(db,"trainers",trainer,"clients",email),{name:name||"New client",level:1,email,split:"",revoked:false,entries:[],body:[],trialAt:serverTimestamp()});
+    const ref=doc(db,"trainers",trainer,"clients",email);
+    try{
+      await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,entries:[],body:[],trialAt:serverTimestamp()});
+    }catch(e){
+      // A record already exists. If the trainer archived (deleted) it, the person may sign up again: bring it back with a fresh trial and keep their old workouts.
+      if(e&&e.code==="permission-denied"){
+        await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,archived:deleteField(),sub:deleteField(),trialAt:serverTimestamp()},{merge:true});
+      }else throw e;
+    }
     await setDoc(doc(db,"clientAccess",email),{trainer,cid:email,name:name||"New client",level:1,split:"",days:""});
   },
+
   async access(email){const s=await getDoc(doc(db,"clientAccess",email));return s.exists()?s.data():null},
   setAccess(email,data){return setDoc(doc(db,"clientAccess",email),data)},
   deleteAccess(email){return deleteDoc(doc(db,"clientAccess",email))},

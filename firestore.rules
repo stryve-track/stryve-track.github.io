@@ -48,12 +48,23 @@ service cloud.firestore {
           && request.resource.data.trialAt == request.time
           && request.resource.data.name is string && request.resource.data.name.size() <= 80;
 
+        // If the trainer removed this person (the record is archived), they may sign up again: it comes back with a
+        // fresh trial and without the old subscription. Their earlier workouts are kept.
+        allow update: if signedIn() && cid == me() && signupOpen(email)
+          && resource.data.archived == true
+          && changed().hasOnly(['name', 'level', 'email', 'split', 'revoked', 'sub', 'archived', 'trialAt'])
+          && request.resource.data.email == me()
+          && request.resource.data.level == 1
+          && request.resource.data.revoked == false
+          && request.resource.data.trialAt == request.time
+          && !request.resource.data.keys().hasAny(['archived', 'sub'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80;
         // A client can read their own record and change only their workout logs, their own WhatsApp number,
         // last-login time, workout days, custom plan and workout times. Each field is checked only when
         // that client changes it, so values the trainer wrote earlier never block the client.
         allow read: if isClient(email, cid);
         allow update: if isClient(email, cid)
-          && changed().hasOnly(['entries', 'body', 'lastMsg', 'whatsapp', 'lastLogin', 'days', 'daysBy', 'daysAt', 'custom', 'customBy', 'customAt', 'sessions'])
+          && changed().hasOnly(['entries', 'body', 'lastMsg', 'whatsapp', 'lastLogin', 'days', 'daysBy', 'daysAt', 'custom', 'customBy', 'customAt', 'sessions', 'name', 'photo', 'profile'])
           && (!changed().hasAny(['whatsapp']) || (request.resource.data.whatsapp is string && request.resource.data.whatsapp.size() <= 20))
           && (!changed().hasAny(['lastLogin']) || (request.resource.data.lastLogin is string && request.resource.data.lastLogin.size() <= 40))
           && (!changed().hasAny(['days']) || (request.resource.data.days is string && request.resource.data.days.size() <= 7))
@@ -62,7 +73,10 @@ service cloud.firestore {
           && (!changed().hasAny(['custom']) || (request.resource.data.custom is string && request.resource.data.custom.size() <= 200))
           && (!changed().hasAny(['customBy']) || request.resource.data.customBy == 'client')
           && (!changed().hasAny(['customAt']) || (request.resource.data.customAt is string && request.resource.data.customAt.size() <= 40))
-          && (!changed().hasAny(['sessions']) || (request.resource.data.sessions is list && request.resource.data.sessions.size() <= 60));
+          && (!changed().hasAny(['sessions']) || (request.resource.data.sessions is list && request.resource.data.sessions.size() <= 60))
+          && (!changed().hasAny(['name']) || (request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80))
+          && (!changed().hasAny(['photo']) || (request.resource.data.photo is string && request.resource.data.photo.size() <= 60000))
+          && (!changed().hasAny(['profile']) || (request.resource.data.profile is string && request.resource.data.profile.size() <= 1000));
 
         // Chat between a trainer and one client. Each message says who sent it.
         match /messages/{mid} {
