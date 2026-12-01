@@ -48,14 +48,20 @@ window.FB={
   },
   async signupConfig(){const s=await getDoc(doc(db,"signup","config"));return s.exists()?s.data():null},
   setSignupConfig(data){return setDoc(doc(db,"signup","config"),data,{merge:true})},
-  async selfRegister(trainer,email,name){
+  async stampTrialDays(trainer,days){
+    const s=await getDocs(collection(db,"trainers",trainer,"clients"));
+    const b=writeBatch(db);let n=0;
+    s.docs.forEach(d=>{const x=d.data();if(x.trialAt&&!x.archived&&!(x.sub&&x.sub.plan)&&!(x.trialDays>0)){b.update(d.ref,{trialDays:days});n++}});
+    if(n)await b.commit();return n;
+  },
+  async selfRegister(trainer,email,name,days){
     const ref=doc(db,"trainers",trainer,"clients",email);
     try{
-      await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,entries:[],body:[],trialAt:serverTimestamp()});
+      await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,entries:[],body:[],trialAt:serverTimestamp(),trialDays:days||3});
     }catch(e){
       // A record already exists. If the trainer archived (deleted) it, the person may sign up again: bring it back with a fresh trial and keep their old workouts.
       if(e&&e.code==="permission-denied"){
-        await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,archived:deleteField(),sub:deleteField(),trialAt:serverTimestamp()},{merge:true});
+        await setDoc(ref,{name:name||"New client",level:1,email,split:"",revoked:false,archived:deleteField(),sub:deleteField(),trialAt:serverTimestamp(),trialDays:days||3},{merge:true});
       }else throw e;
     }
     await setDoc(doc(db,"clientAccess",email),{trainer,cid:email,name:name||"New client",level:1,split:"",days:""});

@@ -473,7 +473,7 @@ button.rf:active{transform:rotate(180deg)}
   </section>
   <div class="sync" id="sync"></div>
   <div class="sync" id="acct"></div>
-  <div class="sync" id="ver">Stryve Track v1.71</div>
+  <div class="sync" id="ver">Stryve Track v1.72</div>
   <div class="foot"><a href="https://instagram.com/nihal.stryve" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@nihal.stryve</a></div>
 </main>
 
@@ -603,6 +603,7 @@ button.rf:active{transform:rotate(180deg)}
         if((d.photo||"")!==(c.photo||"")){c.photo=d.photo||"";ch=true}
         if((d.profile||"")!==(c.profile||"")){c.profile=d.profile||"";ch=true}
         if(tsMs(d.trialAt)!==(c.trialAt||0)){c.trialAt=tsMs(d.trialAt);ch=true}
+        if((+d.trialDays||0)!==(c.trialDays||0)){c.trialDays=+d.trialDays||0;ch=true}
         if(!c.dd){var nd=d.days||"";if((c.days||"")!==nd){c.days=nd;c.daysBy=d.daysBy||"";c.daysAt=d.daysAt||"";ch=true}}
         if(!c.cdt){var nc=d.custom||"";if((c.custom||"")!==nc){c.custom=nc;c.customBy=d.customBy||"";c.customAt=d.customAt||"";ch=true}}
         if((d.sessions||[]).length!==(c.sessions||[]).length){c.sessions=d.sessions||[];ch=true}
@@ -931,7 +932,7 @@ button.rf:active{transform:rotate(180deg)}
     list.sort(function(a,b){return(a.name||"").localeCompare(b.name||"")});
     list.forEach(function(c){
       var lv=c.level||0,em=c.email||"",en=c.entries||[],bd=c.body||[],nm=c.name||"Client",sp=c.split||"",rv=!!c.revoked;
-      r.clients.push({id:c.id,name:nm,level:lv,email:em,split:sp,revoked:rv,sub:c.sub||null,whatsapp:c.whatsapp||"",lastLogin:c.lastLogin||"",days:c.days||"",daysBy:c.daysBy||"",daysAt:c.daysAt||"",custom:c.custom||"",customBy:c.customBy||"",customAt:c.customAt||"",sessions:c.sessions||[],trialAt:tsMs(c.trialAt),photo:c.photo||"",profile:c.profile||"",diet:c.diet||null,diets:c.diets||[],lastMsg:c.lastMsg||null});r.store[c.id]={entries:en,body:bd};
+      r.clients.push({id:c.id,name:nm,level:lv,email:em,split:sp,revoked:rv,sub:c.sub||null,whatsapp:c.whatsapp||"",lastLogin:c.lastLogin||"",days:c.days||"",daysBy:c.daysBy||"",daysAt:c.daysAt||"",custom:c.custom||"",customBy:c.customBy||"",customAt:c.customAt||"",sessions:c.sessions||[],trialAt:tsMs(c.trialAt),trialDays:+c.trialDays||0,photo:c.photo||"",profile:c.profile||"",diet:c.diet||null,diets:c.diets||[],lastMsg:c.lastMsg||null});r.store[c.id]={entries:en,body:bd};
       CLOUD.cm[c.id]=JSON.stringify([nm,lv,em,sp,rv?1:0,c.sub?JSON.stringify(c.sub):"",0,c.days||"",c.custom||""]);CLOUD.cd[c.id]=JSON.stringify([en,bd]);CLOUD.mail[c.id]=(em&&lv>=1&&!rv)?em:"";
     });
     if(!r.clients.length){r.clients.push({id:"me",name:"Me"});r.store.me={entries:[],body:[]}}
@@ -985,7 +986,7 @@ button.rf:active{transform:rotate(180deg)}
           CLOUD.cfg=sc;trialApply(sc);
           if(!ac&&sc&&sc.enabled&&sc.trainer){
             gate("<p>Setting up your free trial\u2026</p>");
-            try{await FB.selfRegister(sc.trainer,email,u.displayName||email.split("@")[0]);ac=await FB.access(email)}
+            try{await FB.selfRegister(sc.trainer,email,u.displayName||email.split("@")[0],+sc.trialDays>0?+sc.trialDays:3);ac=await FB.access(email)}
             catch(x){var wnum=sc&&sc.whatsapp,perm=/permission/.test((x&&x.code)||"");gate(GL+'<div class="gt">'+(perm?"Account not active":"Could not start your trial")+'</div><p>'+(perm?"Your free trial was already used, your membership ended, or your coach removed this account. Message your coach to continue.":"Please check your connection and try again.")+'</p>'+(perm&&wnum?'<a class="wabtn" target="_blank" rel="noopener" href="https://wa.me/'+wnum+'?text='+encodeURIComponent("Hi, I would like to continue with Stryve Track. My Google email is "+email)+'">Message your coach on WhatsApp</a>':"")+'<button class="sec" id="gout" style="margin-top:10px">Sign out</button>');return}
           }
           if(ac&&ac.level>=1&&ac.level<=4){
@@ -993,7 +994,7 @@ button.rf:active{transform:rotate(180deg)}
             document.body.classList.add("client");PLAN.lv=ac.level;PLAN.sp=ac.split||"Recommended";PLAN.off=0;
             var cd=null;try{cd=await FB.getClient(ac.trainer,ac.cid)}catch(x){}
             if(!cd){gate(GL+'<p>Could not load your workouts. Ask your trainer to check your access.</p><button class="sec" id="gout">Sign out</button>');return}
-            var cs0={sub:cd.sub||null,trialAt:tsMs(cd.trialAt)};CLOUD.cs=cs0;var sx=subState(cs0);if(sx.k==="exp"){gate(GL+'<div class="gt">Membership expired</div><p>Your membership ended on '+esc(fmtD(cd.sub.end))+'. Please contact your trainer to renew.</p><button class="sec" id="gout">Sign out</button>');return}
+            var cs0={sub:cd.sub||null,trialAt:tsMs(cd.trialAt),trialDays:+cd.trialDays||0};CLOUD.cs=cs0;var sx=subState(cs0);if(sx.k==="exp"){gate(GL+'<div class="gt">Membership expired</div><p>Your membership ended on '+esc(fmtD(cd.sub.end))+'. Please contact your trainer to renew.</p><button class="sec" id="gout">Sign out</button>');return}
             if(!cd.whatsapp){gate(GL+'<div class="gt">Welcome</div><p class="gtag">Let\u2019s set up your profile</p>');profOnboard({name:cd.name||ac.name||(u.displayName||""),photo:cd.photo||"",profile:cd.profile||""},ac);return}
             try{FB.updateClientData(ac.trainer,ac.cid,{lastLogin:new Date().toISOString()}).catch(function(){})}catch(e){}
             PLAN.days=(cd.days!=null?cd.days:ac.days)||"";PLAN.custom=cd.custom||"";PLAN.sessions=cd.sessions||[];
@@ -1872,7 +1873,7 @@ button.rf:active{transform:rotate(180deg)}
   function fmtLeft(ms){var m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?d+(d===1?" day ":" days ")+(h%24)+" hr":h>=1?h+" hr "+(m%60)+" min":m+" min"}
   function subState(c){
     var sb=c&&c.sub;
-    if((!sb||!sb.plan)&&c&&c.trialAt){var te=c.trialAt+TRIAL_MS,tl=te-Date.now();return tl>0?{k:"trial",label:"Trial · "+fmtLeft(tl)+" left",left:tl,endMs:te}:{k:"texp",label:"Trial ended"}}
+    if((!sb||!sb.plan)&&c&&c.trialAt){var te=c.trialAt+(c.trialDays>0?c.trialDays*86400000:TRIAL_MS),tl=te-Date.now();return tl>0?{k:"trial",label:"Trial · "+fmtLeft(tl)+" left",left:tl,endMs:te}:{k:"texp",label:"Trial ended"}}
     if(!sb||!sb.plan)return{k:"none",label:"No plan"};
     if(sb.plan==="life")return{k:"life",label:"Lifetime"};
     var t=today();if(sb.end<t)return{k:"exp",label:"Expired "+fmtD(sb.end)};
@@ -1929,7 +1930,9 @@ button.rf:active{transform:rotate(180deg)}
     $("expwarn").hidden=false}
   function sgSet(patch){
     var cf=Object.assign({trainer:CLOUD.email,enabled:true,whatsapp:""},CLOUD.cfg||{},patch);
-    FB.setSignupConfig(cf).then(function(){CLOUD.cfg=cf;subRender();trialApply(cf);toast("Saved",cf.enabled?"Free trial is now "+(cf.trialDays>0?cf.trialDays:3)+(((cf.trialDays>0?cf.trialDays:3)===1)?" day":" days")+" for new sign-ups.":"Free trial sign-ups are closed.")}).catch(function(e){toast("Could not save",(e&&e.code)||"Check your connection.",true)})}
+    var od=(CLOUD.cfg&&+CLOUD.cfg.trialDays>0)?+CLOUD.cfg.trialDays:3,nd=+cf.trialDays>0?+cf.trialDays:3;
+    /* Changing the trial length must only affect NEW sign-ups: first stamp today's trial clients with the old length. */
+    (nd!==od&&FB.stampTrialDays?FB.stampTrialDays(CLOUD.email,od).then(function(){root.clients.forEach(function(c){if(c.trialAt&&!(c.sub&&c.sub.plan)&&!c.trialDays)c.trialDays=od})}):Promise.resolve()).then(function(){return FB.setSignupConfig(cf)}).then(function(){CLOUD.cfg=cf;subRender();trialApply(cf);toast("Saved",cf.enabled?"Free trial is now "+(cf.trialDays>0?cf.trialDays:3)+(((cf.trialDays>0?cf.trialDays:3)===1)?" day":" days")+" for new sign-ups.":"Free trial sign-ups are closed.")}).catch(function(e){toast("Could not save",(e&&e.code)||"Check your connection.",true)})}
   function subOpen(){$("submsg").textContent="Tap a client to change their plan. Expired clients lose app access.";SUBC="";subRender();$("subsheet").hidden=false;document.body.classList.add("noscroll")}
   function subClose(){$("subsheet").hidden=true;document.body.classList.remove("noscroll")}
   /* ---- BMI + maintenance calories (trainer tool, remembered per client on this device) ---- */
@@ -2196,7 +2199,7 @@ button.rf:active{transform:rotate(180deg)}
   function refreshClient(){
     if(!document.body.classList.contains("client")||!CLOUD.client||!window.FB)return;
     FB.signupConfig().then(function(c){if(c){CLOUD.cfg=c;trialApply(c)}}).catch(function(){});
-    FB.getClient(CLOUD.client.trainer,CLOUD.client.cid).then(function(cd){if(!cd)return;CLOUD.cs={sub:cd.sub||null,trialAt:tsMs(cd.trialAt)};applyGates();memLine(CLOUD.cs);renderPlan()}).catch(function(){})}
+    FB.getClient(CLOUD.client.trainer,CLOUD.client.cid).then(function(cd){if(!cd)return;CLOUD.cs={sub:cd.sub||null,trialAt:tsMs(cd.trialAt),trialDays:+cd.trialDays||0};applyGates();memLine(CLOUD.cs);renderPlan()}).catch(function(){})}
   function tab(t){
     if(t==="plan"||t==="log")refreshMeta();
     WKTAB=t;

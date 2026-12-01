@@ -29,6 +29,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['trainer', 'cid', 'name', 'level', 'split', 'days'])
         && exists(/databases/$(db)/documents/trainers/$(request.resource.data.trainer)/clients/$(me()));
     }
+    // Trial length in force at sign-up (stored on the client so later changes only affect new sign-ups).
+    function cfgDays() { return get(/databases/$(db)/documents/signup/config).data.get('trialDays', 3); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
     match /admins/{email} {
       allow read: if signedIn() && me() == email;
@@ -42,21 +44,23 @@ service cloud.firestore {
         // A new person signing in with Google can create ONE record for themselves (the document id is their email)
         // as a level-1 trial client. The trial start time must be the server time, so it cannot be faked.
         allow create: if signedIn() && cid == me() && signupOpen(email)
-          && request.resource.data.keys().hasOnly(['name', 'level', 'email', 'split', 'revoked', 'entries', 'body', 'trialAt'])
+          && request.resource.data.keys().hasOnly(['name', 'level', 'email', 'split', 'revoked', 'entries', 'body', 'trialAt', 'trialDays'])
           && request.resource.data.email == me()
           && request.resource.data.level == 1
           && request.resource.data.trialAt == request.time
+          && request.resource.data.trialDays == cfgDays()
           && request.resource.data.name is string && request.resource.data.name.size() <= 80;
 
         // If the trainer removed this person (the record is archived), they may sign up again: it comes back with a
         // fresh trial and without the old subscription. Their earlier workouts are kept.
         allow update: if signedIn() && cid == me() && signupOpen(email)
           && resource.data.archived == true
-          && changed().hasOnly(['name', 'level', 'email', 'split', 'revoked', 'sub', 'archived', 'trialAt'])
+          && changed().hasOnly(['name', 'level', 'email', 'split', 'revoked', 'sub', 'archived', 'trialAt', 'trialDays'])
           && request.resource.data.email == me()
           && request.resource.data.level == 1
           && request.resource.data.revoked == false
           && request.resource.data.trialAt == request.time
+          && request.resource.data.trialDays == cfgDays()
           && !request.resource.data.keys().hasAny(['archived', 'sub'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 80;
         // A client can read their own record and change only their workout logs, their own WhatsApp number,
