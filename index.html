@@ -473,7 +473,7 @@ button.rf:active{transform:rotate(180deg)}
   </section>
   <div class="sync" id="sync"></div>
   <div class="sync" id="acct"></div>
-  <div class="sync" id="ver">Stryve Track v1.70</div>
+  <div class="sync" id="ver">Stryve Track v1.71</div>
   <div class="foot"><a href="https://instagram.com/nihal.stryve" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>@nihal.stryve</a></div>
 </main>
 
@@ -877,7 +877,7 @@ button.rf:active{transform:rotate(180deg)}
 
   var CLOUD={me:"",email:"",admin:false,cache:{},mail:{},cm:{},cd:{},cc:"",client:null,t:0};
   var LOGOSRC=(document.querySelector("img.logo")||{}).src||"";
-  var GL=(LOGOSRC?'<img class="glogo" alt="Stryve Fitness" src="'+LOGOSRC+'">':'')+'<div class="gname">STRYVE TRACK</div>',SIGNG='<button id="gsign"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>',SIGNBTN=SIGNG+'<div class="gor"><span>or</span></div><button class="sec" id="gsignup">Create a free account</button><p class="gnote">3-day free trial \u00b7 no card needed</p>';
+  var GL=(LOGOSRC?'<img class="glogo" alt="Stryve Fitness" src="'+LOGOSRC+'">':'')+'<div class="gname">STRYVE TRACK</div>',SIGNG='<button id="gsign"><svg class="gg" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>',SIGNBTN=SIGNG+'<div class="gor"><span>or</span></div><button class="sec" id="gsignup">Create a free account</button><p class="gnote">Free trial \u00b7 no card needed</p>';
   function gate(h){var g=$("gate");g.hidden=!h;g.querySelector(".gbody").innerHTML=h||""}
   function cloudSave(){
     if(!CLOUD.email)return;
@@ -938,7 +938,7 @@ button.rf:active{transform:rotate(180deg)}
     var a="";try{a=localStorage.getItem("wt-act")||""}catch(e){}
     r.active=r.store[a]?a:r.clients[0].id;
     CLOUD.diets=[];CLOUD.dietErr=false;try{CLOUD.diets=await FB.diets(CLOUD.email)}catch(e){CLOUD.dietErr=true}
-    try{CLOUD.cfg=await FB.signupConfig();if(!CLOUD.cfg&&CLOUD.me===CLOUD.email){var c0={trainer:CLOUD.email,enabled:true,whatsapp:""};await FB.setSignupConfig(c0);CLOUD.cfg=c0}}catch(e){CLOUD.cfg=CLOUD.cfg||null}
+    try{CLOUD.cfg=await FB.signupConfig();if(!CLOUD.cfg&&CLOUD.me===CLOUD.email){var c0={trainer:CLOUD.email,enabled:true,trialDays:3,whatsapp:""};await FB.setSignupConfig(c0);CLOUD.cfg=c0}trialApply(CLOUD.cfg)}catch(e){CLOUD.cfg=CLOUD.cfg||null}
     root=r;pick(r.active);renderClients();renderAll();chatStartTrainer();
     if(r.clients.some(function(c){return c.email&&subState(c).k==="exp"}))persist();
     if(!list.length)cloudSave();
@@ -956,7 +956,7 @@ button.rf:active{transform:rotate(180deg)}
     document.body.classList.add("cm");
     $("gate").addEventListener("click",function(e){
       var b=e.target.closest("button");if(!b)return;
-      if(b.id==="gsignup"){gate(GL+'<div class="gt">SIGN UP</div><p class="gtag">Free for 3 days. No card needed.</p><ul class="gul"><li>Beginner workout plans and a workout timer</li><li>Track workouts, weight and PRs</li><li>Chat with your coach</li><li>Diet and all plans unlock with a subscription</li></ul>'+SIGNG.replace('Sign in with Google','Sign up with Google')+'<p class="gnote">You will add your name, photo and goals next.</p><button class="sec" id="gback" style="margin-top:10px">Back</button>');return}
+      if(b.id==="gsignup"){gate(GL+'<div class="gt">SIGN UP</div><p class="gtag">Start with a free trial. No card needed.</p><ul class="gul"><li>Beginner workout plans and a workout timer</li><li>Track workouts, weight and PRs</li><li>Chat with your coach</li><li>Diet and all plans unlock with a subscription</li></ul>'+SIGNG.replace('Sign in with Google','Sign up with Google')+'<p class="gnote">You will add your name, photo and goals next.</p><button class="sec" id="gback" style="margin-top:10px">Back</button>');return}
       if(b.id==="gback"){gate(GL+'<div class="gt">LOGIN</div><p class="gtag">Train smart. Track everything.</p>'+SIGNBTN);return}
       if(b.id==="gsign")FB.signIn().catch(function(x){gate(GL+'<p>Sign-in failed: '+esc(x.code||x.message)+'</p>'+SIGNBTN)});
       if(b.id==="wasave"){
@@ -982,7 +982,7 @@ button.rf:active{transform:rotate(180deg)}
         if(!r.trainer&&!r.admin){
           var ac=null;try{ac=await FB.access(email)}catch(x){}
           var sc=null;try{sc=await FB.signupConfig()}catch(x){}
-          CLOUD.cfg=sc;
+          CLOUD.cfg=sc;trialApply(sc);
           if(!ac&&sc&&sc.enabled&&sc.trainer){
             gate("<p>Setting up your free trial\u2026</p>");
             try{await FB.selfRegister(sc.trainer,email,u.displayName||email.split("@")[0]);ac=await FB.access(email)}
@@ -1866,7 +1866,8 @@ button.rf:active{transform:rotate(180deg)}
   var PLANS=[["1m","1 month",1],["3m","3 months",3],["6m","6 months",6],["life","Lifetime",0]];
   function fmtD(iso){return new Date(iso+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
   function addMonths(iso,n){var p=iso.split("-").map(Number),dim=new Date(p[0],p[1]-1+n+1,0).getDate(),d=new Date(p[0],p[1]-1+n,Math.min(p[2],dim));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-  var TRIAL_MS=72*3600000;
+  var TRIAL_MS=3*86400000;
+  function trialApply(c){var d=c&&+c.trialDays;TRIAL_MS=(d>0?d:3)*86400000}
   function tsMs(v){if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();if(v.seconds)return v.seconds*1000;var n=Date.parse(v);return isNaN(n)?0:n}
   function fmtLeft(ms){var m=Math.max(0,Math.ceil(ms/60000)),h=Math.floor(m/60),d=Math.floor(h/24);return d>=1?d+(d===1?" day ":" days ")+(h%24)+" hr":h>=1?h+" hr "+(m%60)+" min":m+" min"}
   function subState(c){
@@ -1885,7 +1886,7 @@ button.rf:active{transform:rotate(180deg)}
     var n={act:0,soon:0,exp:0,none:0,trial:0};
     L.forEach(function(x){var k=subState(x).k;if(k==="act"||k==="life")n.act++;else if(k==="soon"){n.act++;n.soon++}else if(k==="exp"||k==="texp")n.exp++;else if(k==="trial")n.trial++;else n.none++});
     var F=[["all","All",L.length],["act","Active",n.act],["trial","Trial",n.trial],["soon","Ending soon",n.soon],["exp","Expired",n.exp],["none","No plan",n.none]];
-    var cf=CLOUD.cfg,sg=(!CLOUD.client&&CLOUD.me&&CLOUD.me===CLOUD.email)?'<div class="sgbox"><div class="subtop"><b>Free trial sign-ups</b><button class="wkb sec" id="sgtog">'+(cf&&cf.enabled?"On":"Off")+'</button></div><div class="wanone" style="margin:0 0 4px">'+(cf&&cf.enabled?"Anyone who signs in with Gmail gets a 3-day trial: beginner plans only, no diet.":"Sign-ups are closed. New Gmail users will see No access.")+'</div><label class="wanone" for="sgwa" style="display:block;margin-top:8px">Your WhatsApp (shown on locked screens)</label><input id="sgwa" type="tel" inputmode="tel" placeholder="+91 98765 43210" maxlength="22" value="'+qa(waShow(cf&&cf.whatsapp))+'"><button class="wkb" id="sgsave">Save number</button></div>':"";
+    var cf=CLOUD.cfg,sg=(!CLOUD.client&&CLOUD.me&&CLOUD.me===CLOUD.email)?'<div class="sgbox"><div class="subtop"><b>Free trial</b><span class="sst '+(cf&&cf.enabled?"trial":"")+'">'+(cf&&cf.enabled?(cf.trialDays>0?cf.trialDays:3)+(((cf.trialDays>0?cf.trialDays:3)===1)?" day":" days"):"Off")+'</span></div><label class="wanone" for="sgdays" style="display:block">Trial length (days)</label><input id="sgdays" type="number" inputmode="numeric" min="0" max="60" value="'+(cf&&cf.enabled?(cf.trialDays>0?cf.trialDays:3):0)+'"><div class="wanone" style="margin:0 0 4px">New Gmail sign-ups get this many days of beginner plans, with no diet. Enter 0 to close free sign-ups.</div><label class="wanone" for="sgwa" style="display:block;margin-top:8px">Your WhatsApp (shown on locked screens)</label><input id="sgwa" type="tel" inputmode="tel" placeholder="+91 98765 43210" maxlength="22" value="'+qa(waShow(cf&&cf.whatsapp))+'"><button class="wkb" id="sgsave">Save</button></div>':"";
     var h=sg+'<div class="fchips">'+F.map(function(x){return'<button data-sf="'+x[0]+'"'+(SUBF===x[0]?' class="on"':"")+'>'+x[1]+' · '+x[2]+'</button>'}).join("")+'</div>';
     var shown=L.filter(function(c){var k=subState(c).k;return SUBF==="all"||(SUBF==="act"&&(k==="act"||k==="soon"||k==="life"))||(SUBF==="soon"&&k==="soon")||(SUBF==="exp"&&(k==="exp"||k==="texp"))||(SUBF==="trial"&&k==="trial")||(SUBF==="none"&&k==="none")});
     if(!shown.length)h+='<div class="empty">No clients in this view.</div>';
@@ -1928,7 +1929,7 @@ button.rf:active{transform:rotate(180deg)}
     $("expwarn").hidden=false}
   function sgSet(patch){
     var cf=Object.assign({trainer:CLOUD.email,enabled:true,whatsapp:""},CLOUD.cfg||{},patch);
-    FB.setSignupConfig(cf).then(function(){CLOUD.cfg=cf;subRender();toast("Saved",cf.enabled?"Free trial sign-ups are on.":"Free trial sign-ups are off.")}).catch(function(e){toast("Could not save",(e&&e.code)||"Check your connection.",true)})}
+    FB.setSignupConfig(cf).then(function(){CLOUD.cfg=cf;subRender();trialApply(cf);toast("Saved",cf.enabled?"Free trial is now "+(cf.trialDays>0?cf.trialDays:3)+(((cf.trialDays>0?cf.trialDays:3)===1)?" day":" days")+" for new sign-ups.":"Free trial sign-ups are closed.")}).catch(function(e){toast("Could not save",(e&&e.code)||"Check your connection.",true)})}
   function subOpen(){$("submsg").textContent="Tap a client to change their plan. Expired clients lose app access.";SUBC="";subRender();$("subsheet").hidden=false;document.body.classList.add("noscroll")}
   function subClose(){$("subsheet").hidden=true;document.body.classList.remove("noscroll")}
   /* ---- BMI + maintenance calories (trainer tool, remembered per client on this device) ---- */
@@ -2194,6 +2195,7 @@ button.rf:active{transform:rotate(180deg)}
     $("lock").hidden=false}
   function refreshClient(){
     if(!document.body.classList.contains("client")||!CLOUD.client||!window.FB)return;
+    FB.signupConfig().then(function(c){if(c){CLOUD.cfg=c;trialApply(c)}}).catch(function(){});
     FB.getClient(CLOUD.client.trainer,CLOUD.client.cid).then(function(cd){if(!cd)return;CLOUD.cs={sub:cd.sub||null,trialAt:tsMs(cd.trialAt)};applyGates();memLine(CLOUD.cs);renderPlan()}).catch(function(){})}
   function tab(t){
     if(t==="plan"||t==="log")refreshMeta();
@@ -2333,8 +2335,11 @@ button.rf:active{transform:rotate(180deg)}
   crInit();$("pfout").addEventListener("click",function(){FB.signOut().then(function(){location.reload()})});
   $("pfsave").addEventListener("click",profSave);
   $("subbtn").addEventListener("click",subOpen);$("subx").addEventListener("click",subClose);
-  $("subsheet").addEventListener("click",function(e){if(e.target.id==="subsheet"){subClose();return}if(e.target.id==="sgtog"){sgSet({enabled:!(CLOUD.cfg&&CLOUD.cfg.enabled)});return}
-    if(e.target.id==="sgsave"){var nn=waNorm(($("sgwa")||{}).value);if(($("sgwa")||{}).value&&!nn){alert("Enter the number with country code, e.g. +91 98765 43210.");return}sgSet({whatsapp:nn});return}
+  $("subsheet").addEventListener("click",function(e){if(e.target.id==="subsheet"){subClose();return}if(e.target.id==="sgsave"){
+      var nn=waNorm(($("sgwa")||{}).value),dv=($("sgdays")||{}).value,dn=parseInt(dv,10);
+      if(($("sgwa")||{}).value&&!nn){alert("Enter the number with country code, e.g. +91 98765 43210.");return}
+      if(dv===""||isNaN(dn)||dn<0||dn>60){alert("Enter the trial length as a whole number of days from 0 to 60.");return}
+      sgSet(dn>0?{enabled:true,trialDays:dn,whatsapp:nn}:{enabled:false,whatsapp:nn});return}
     var fl=e.target.closest("[data-sf]");if(fl){SUBF=fl.dataset.sf;SUBC="";subRender();return}var hd=e.target.closest("[data-sx]");if(hd){SUBC=SUBC===hd.dataset.sx?"":hd.dataset.sx;subRender();return}var b=e.target.closest("[data-sp]");if(b){var a=b.dataset.sp.split("|");subApply(a[0],a[1])}});
   $("crev").addEventListener("click",function(){
     var c=cur();if(!c.email){alert("Add and save this client's login email first.");return}
