@@ -1,6 +1,6 @@
 /* Stryve Track service worker: lets the app install and open without a connection.
    Network first, so a new version on GitHub is always picked up when online. */
-var CACHE="stryve-shell-v1";
+var CACHE="stryve-shell-v2";
 var SHELL=["./","index.html","manifest.json","icon.png","icon-192.png","apple-touch-icon.png","icon-maskable.png"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(SHELL.map(function(u){return c.add(u).catch(function(){})}))}).then(function(){return self.skipWaiting()}));
